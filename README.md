@@ -5,6 +5,8 @@ Localmente, o banco é H2 em arquivo. A configuração Vercel usa dois serviços
 
 **Site publicado:** https://projeto-bradesco-entrega-final.vercel.app
 
+[Baixar o pacote completo da entrega](https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2/raw/refs/heads/main/entrega/Entrega_Final_Bradesco_2026_2.zip) · [Arquivos e documentos](docs/LEIA-ME_ENTREGA.md)
+
 ## Entrega final — Residência em Software & IA
 
 - [Artigos técnicos do projeto: arquitetura, banco, privacidade, segurança e validação](docs/ARTIGOS_DO_PROJETO.md).

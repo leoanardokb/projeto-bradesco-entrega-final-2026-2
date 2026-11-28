@@ -1,0 +1,4 @@
+Pacote completo gerado a partir do commit d44c18d.
+Contém código-fonte, artigos técnicos PDF/DOCX, prompts e apresentação em PDF separado.
+Extraia o ZIP e abra a pasta projeto_bradesco.
+Site: https://projeto-bradesco-entrega-final.vercel.app
