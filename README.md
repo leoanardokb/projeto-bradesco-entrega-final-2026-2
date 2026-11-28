@@ -5,9 +5,10 @@ Localmente, o banco é H2 em arquivo. A configuração Vercel usa dois serviços
 
 ## Entrega final — Residência em Software & IA
 
-- [Relatório organizado pelos itens do edital](docs/ENTREGA_FINAL.md).
+- [Artigos técnicos do projeto: arquitetura, banco, privacidade, segurança e validação](docs/ARTIGOS_DO_PROJETO.md).
+- [Matriz complementar dos requisitos do edital](docs/ENTREGA_FINAL.md).
 - [Dois prompts que falharam](docs/PROMPTS_FALHOS.md) e [rastreabilidade](docs/prompts/REGISTRO_PROMPTS.md).
-- [Roteiro do pitch de 10 minutos](docs/ROTEIRO_PITCH.md); apresentação e versões PDF/DOCX ficam em `docs/`.
+- Documentação em PDF/DOCX: `docs/arquivos/`. A apresentação está em um [PDF separado](docs/apresentacao/Pitch_Bradesco_10_minutos.pdf).
 - [Publicação Vercel e configuração privada de PostgreSQL](README_DEPLOY_VERCEL.md).
 
 **IA:** ChatGPT/Codex apoiaram o desenvolvimento. Não há API de IA integrada ao aplicativo; esse limite do requisito “AI-Powered” está explícito no relatório. Os gastos, a turma e o prazo não fornecidos permanecem identificados como pendentes.

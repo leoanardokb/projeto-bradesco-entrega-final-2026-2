@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 
 import fitz
+from lxml import etree
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -316,6 +318,15 @@ def main():
     parser.add_argument('--output', type=Path, default=HERE/'Pitch_Bradesco_10_minutos.pptx')
     args = parser.parse_args()
     presentation = build(args.deployment_status)
+    # O tema também define a cor dos hyperlinks, inclusive na exportação por LibreOffice.
+    theme_part = next(rel.target_part for rel in presentation.slide_master.part.rels.values() if rel.reltype == RT.THEME)
+    theme_xml = etree.fromstring(theme_part.blob)
+    ns = {'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
+    for color_name in ['hlink', 'folHlink']:
+        node = theme_xml.find('.//a:clrScheme/a:'+color_name, ns)
+        for child in list(node): node.remove(child)
+        etree.SubElement(node, '{'+ns['a']+'}srgbClr', val=PINK.lstrip('#'))
+    theme_part._blob = etree.tostring(theme_xml, xml_declaration=True, encoding='UTF-8', standalone=True)
     presentation.save(args.output)
     # Uma cópia simples das notas ajuda quem vai ensaiar sem PowerPoint.
     lines=['NOTAS DO APRESENTADOR — PITCH BRADESCO', '10 slides • 600 segundos', '']

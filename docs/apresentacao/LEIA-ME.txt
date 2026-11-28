@@ -1,0 +1,37 @@
+APRESENTAÇÃO — PITCH BRADESCO / 10 MINUTOS
+
+Arquivos principais
+- Pitch_Bradesco_10_minutos.pptx: 10 slides editáveis, formato 16:9.
+- Pitch_Bradesco_10_minutos.pdf: cópia de apoio para exibição.
+- NOTAS_APRESENTADOR.txt: falas e ações, também incluídas nas notas do PPTX.
+- PREVIA_SLIDES.jpg: visão geral dos 10 slides.
+- gerar_apresentacao.py: script reprodutível; requirements.txt: dependências.
+
+As notas totalizam 600 segundos. Os slides 3 a 5 acompanham a demonstração
+no aplicativo; prepare o ambiente antes da apresentação. A conta demo usa
+apenas dados fictícios, e um novo login revoga a sessão demonstrativa anterior.
+
+Para regenerar a partir da raiz do projeto, com Python 3.10 ou superior:
+  python -m pip install -r docs/apresentacao/requirements.txt
+  python docs/apresentacao/gerar_apresentacao.py
+
+O script lê os links de docs/ENTREGA_FINAL.md a cada execução e gera os
+assets a partir da logo incluída no projeto. Não instala nem modifica a aplicação.
+O PDF de apoio pode ser exportado pelo PowerPoint ou pelo LibreOffice.
+
+O estado de implantação pode ser atualizado apenas quando confirmado:
+  python docs/apresentacao/gerar_apresentacao.py --deployment-status "Estado confirmado pela equipe"
+
+Informações confirmadas
+- Os cinco integrantes e responsabilidades foram informados pela equipe.
+- Turma e squad não foram informados.
+- IA apoiou a engenharia; não há API de modelo no aplicativo.
+- A referência anterior validada tem 44 testes; a implantação exige sua
+  própria verificação do fluxo navegador -> API -> persistência.
+- Gastos de desenvolvimento e infraestrutura não foram informados.
+- Os gráficos Price/SAC são qualitativos, não novas cotações.
+- O exemplo R$ 1.000 / dez dias é didático, separado do Honda Fit da demo.
+
+Fontes: docs/ENTREGA_FINAL.md e docs/ROTEIRO_PITCH.md. A composição nominal
+foi atualizada após confirmação da equipe. Não foram inventados links,
+autorias individuais, preços de hospedagem ou integrações de IA.

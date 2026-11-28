@@ -69,7 +69,16 @@ def rich(token):
     result = []
     for c in token.children or []:
         if c.type in ("text", "code_inline"):
-            result.append(html.escape(c.content))
+            if c.type == "text" and not any(x.startswith("<a ") for x in result[max((j for j,x in enumerate(result) if x == "</a>"), default=-1)+1:]):
+                parts = re.split(r"(https?://[^\s<>]+)", c.content)
+                for part in parts:
+                    if part.startswith(("https://", "http://")):
+                        url = part.rstrip(".,;")
+                        result.append('<a color="#A10029" href="' + html.escape(url, quote=True) + '">' + html.escape(url) + '</a>' + html.escape(part[len(url):]))
+                    else:
+                        result.append(html.escape(part))
+            else:
+                result.append(html.escape(c.content))
         elif c.type in ("softbreak", "hardbreak"):
             result.append("<br/>")
         elif c.type == "strong_open": result.append("<b>")
@@ -206,9 +215,8 @@ def render(source, basename, compact=False):
 
 if __name__ == "__main__":
     for source, name, compact in (
-        ("ENTREGA_FINAL.md", "Entrega_Final_Bradesco_2026_2", False),
+        ("ARTIGOS_DO_PROJETO.md", "Documentacao_Tecnica_Bradesco_2026_2", False),
         ("PROMPTS_FALHOS.md", "Prompts_que_Falharam_1_pagina", True),
-        ("ROTEIRO_PITCH.md", "Roteiro_Pitch_10_Minutos", False),
         ("prompts/REGISTRO_PROMPTS.md", "Registro_de_Prompts", False),
     ):
         render(ROOT / "docs" / source, name, compact)

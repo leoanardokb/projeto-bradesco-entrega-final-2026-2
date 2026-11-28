@@ -21,6 +21,13 @@ relativos; `NEXT_PUBLIC_API_URL=` no comando de build impede chamadas para
 O frontend continua com `output: "export"`. Nenhuma regra financeira foi portada
 para Node.js. O container contém somente o backend; a interface é servida pela Vercel.
 
+O serviço mantém o preset `nextjs` **sem sobrescrever `outputDirectory`**.
+O builder Next.js lê os manifests em `.next/` e detecta a exportação estática
+configurada em `next.config.mjs`. O diretório `out/` continua sendo o resultado
+da exportação local, mas não deve ser forçado como diretório de manifests do
+builder Next.js. Esse override provocou `NEXT_NO_ROUTES_MANIFEST` no primeiro
+deploy, ao procurar incorretamente `out/routes-manifest.json`, e foi removido.
+
 ## Banco persistente obrigatório
 
 Containers Vercel são stateless e podem ser interrompidos ou substituídos.
@@ -61,6 +68,13 @@ Parâmetros opcionais do backend:
   pelo projeto. Depois de preparar o esquema de um ambiente estável, pode usar
   `validate`; mudanças futuras exigirão aplicar a migração antes do deploy.
 
+Prepare e valide o banco antes de liberar tráfego. A criação inicial da conta
+demo usa a proteção de unicidade existente, mas não um bloqueio distribuído de
+bootstrap. Inicializações concorrentes contra um banco totalmente vazio podem
+competir e fazer uma das instâncias falhar na criação do exemplo. Depois de a
+versão do exemplo estar gravada, o carregamento de inicialização é idempotente.
+O login demo já bloqueia o usuário no banco para serializar o reset entre acessos.
+
 ## Configuração do projeto Vercel
 
 1. Importe o repositório com a raiz em **`projeto_bradesco/`**, onde está
@@ -69,6 +83,7 @@ Parâmetros opcionais do backend:
 2. Mantenha os comandos de build nos serviços definidos pelo arquivo.
    Não substitua o build por `bash build.sh`: esse script é a distribuição
    local integrada em JAR, enquanto esta implantação usa dois serviços.
+   Mantenha o Output Directory do frontend no padrão do preset Next.js.
 3. Conecte o banco persistente e configure as variáveis privadas antes de iniciar
    o backend de produção. A imagem não embute senhas.
 4. Implante normalmente pelo Git ou pelo Vercel CLI. Frontend e backend são
@@ -93,6 +108,9 @@ Parâmetros opcionais do backend:
 Os comandos de `COMANDOS_GIT_BASH.md` continuam usando H2 e as portas locais
 3000/8081. O perfil de produção só é ativado explicitamente ou pela imagem Vercel.
 O novo driver PostgreSQL acompanha o JAR, mas não substitui o driver H2 no perfil local.
+O campo JSON de detalhes dos bens usa coluna `text`, compatível com H2 e PostgreSQL,
+sem Large Objects/OID. A conversão do CLOB usado na versão H2 anterior foi verificada
+com preservação dos dados e dos caracteres acentuados.
 
 Para testar a imagem localmente com um PostgreSQL de teste já configurado,
 forneça as variáveis em um arquivo privado fora do repositório:

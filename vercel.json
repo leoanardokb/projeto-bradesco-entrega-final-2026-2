@@ -5,8 +5,7 @@
       "root": "frontend",
       "framework": "nextjs",
       "installCommand": "npm ci",
-      "buildCommand": "NEXT_PUBLIC_API_URL= npm run build",
-      "outputDirectory": "out"
+      "buildCommand": "NEXT_PUBLIC_API_URL= npm run build"
     },
     "backend": {
       "root": ".",
