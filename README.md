@@ -1,7 +1,9 @@
 # Projeto Bradesco — Financiamentos
 
 Projeto acadêmico GROWUP 2026.2 com API Spring Boot e interface Next.js/TypeScript.
-Localmente, o banco é H2 em arquivo. A configuração Vercel usa dois serviços (interface e API Java) com PostgreSQL externo. A aplicação local pode rodar em dois terminais ou como um único JAR.
+Localmente, o banco é H2 em arquivo. A configuração Vercel usa dois serviços em containers (interface estática Next.js/Nginx e API Java) com PostgreSQL Neon externo. A aplicação local pode rodar em dois terminais ou como um único JAR.
+
+**Site publicado:** https://projeto-bradesco-entrega-final.vercel.app
 
 ## Entrega final — Residência em Software & IA
 
@@ -200,6 +202,8 @@ projeto_bradesco/
   build.sh                 Compila interface + API no mesmo JAR
   vercel.json              Serviços Vercel e roteamento
   Dockerfile.vercel        API Java em container
+  frontend/Dockerfile.vercel Interface Next.js exportada e Nginx
+  frontend/nginx.vercel.conf Rotas e ativos estáticos da interface
   docs/                    Relatório, prompts e apresentação final
   COMANDOS_GIT_BASH.md      Instalação, execução e reinício
   AMORTIZACAO.md            Método financeiro e referências

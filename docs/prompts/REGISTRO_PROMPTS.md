@@ -12,7 +12,7 @@ no repositório; alterações posteriores devem preservar IDs e registrar revis�
 
 O detalhamento de problema, pedido, ajuste, validação, evidência e situação está
 em [RASTREABILIDADE_PROMPTS.csv](RASTREABILIDADE_PROMPTS.csv), delimitado por ponto e vírgula,
-em UTF-8. O CSV contém 16 registros para 14 etapas.
+em UTF-8. O CSV contém 17 registros para 14 etapas.
 
 ## Uso de IA
 
@@ -50,3 +50,12 @@ código, testes ou navegação. Os dois casos de falha estão resumidos em
 [../PROMPTS_FALHOS.md](../PROMPTS_FALHOS.md). Boleto e contrato são demonstrativos;
 a taxa financeira é informada no simulador. Nenhuma evidência aqui comprova
 integração bancária, chamada de modelo em produção ou titularidade externa de CPF.
+
+
+## P14 — v2: artigos técnicos e apresentação separados
+
+**Pedido literal:** “a apresentaçao fica em um pdf a parte foque so nos artigos do projeto”.
+
+**Ajuste:** o documento principal passou a reunir arquitetura, banco, privacidade, segurança, matemática financeira, demonstração, qualidade e uso de IA. A apresentação permaneceu em PDF separado. A publicação usa GitHub e Vercel com PostgreSQL Neon; as credenciais ficam no ambiente do servidor.
+
+**Evidências:** `docs/ARTIGOS_DO_PROJETO.md`, arquivos PDF/DOCX em `docs/arquivos/`, `README_DEPLOY_VERCEL.md` e `docs/VALIDACAO_IMPLANTACAO.md`. O registro acrescenta uma versão atual; não cria commits antigos nem passa a afirmar que existe IA integrada ao produto.

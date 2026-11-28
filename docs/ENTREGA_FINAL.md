@@ -16,21 +16,21 @@ Autoavaliação documental, sem atribuição de nota. Links e implantação deve
 |---|---|---|
 | 1.1 Código-fonte e IA | Parcial | Código completo; endereço do repositório abaixo. Não há API de IA no produto. |
 | 1.2 Integrações e prompts | Parcial | Apoio de IA ao desenvolvimento e prompts documentados; sem prompts de inferência em execução. |
-| 1.3 Guia de implantação | Parcial | Execução local e configuração documentadas. Frontend publicado sozinho não hospeda a API Java nem o banco. |
+| 1.3 Guia de implantação | Atendido no escopo acadêmico | README, dois serviços Vercel e PostgreSQL Neon conectados; fluxo online verificado. |
 | 1.4 Repositório de prompts | Atendido com limite histórico | Registro Markdown/CSV versionável, reconstruído nesta entrega; não representa commits antigos. |
 | 1.5 Prompts que falharam | Atendido documentalmente | Dois casos no documento de até uma página, com correção e validação. |
 | 2.1 Problema, solução e demonstração | Parcial | Fluxo financeiro demonstrável e apoio de IA explicados. Inovação por IA em execução ainda ausente. |
 | 2.2 Custos e viabilidade | Parcial | Modelo de custos e trade-offs apresentados. Gastos reais e plano de hospedagem não informados. |
 | 2.3 Qualidade e aprendizados | Atendido no escopo descrito | Testes, controles, limites e falhas de saída de IA documentados; sem avaliação de modelo em produção. |
-| 2.4 Futuro e equipe | Parcial | Evoluções e integrantes com responsabilidades confirmadas nesta conversa; turma não informada. |
+| 2.4 Futuro e equipe | Atendido documentalmente | Evoluções não implementadas e cinco integrantes com responsabilidades confirmadas. |
 
 ## 1.1 Código-Fonte e Integrações de IA
 
 **Repositório GitHub:** https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2  
-**Interface publicada:** Implantação ainda não concluída; projeto Vercel criado, aguardando conexão PostgreSQL.  
-**API pública:** Ainda não publicada; será servida em /api na mesma origem da interface.
+**Interface publicada:** https://projeto-bradesco-entrega-final.vercel.app  
+**API pública:** https://projeto-bradesco-entrega-final.vercel.app/api
 
-O repositório foi criado na conta da equipe; os demais endereços serão registrados após a conclusão e verificação da implantação. Uma publicação de frontend não será apresentada como implantação completa enquanto a autenticação e as operações de dados não funcionarem na API acessível por HTTPS.
+O código e a documentação foram publicados no ramo main do repositório da equipe; os demais endereços serão registrados após a conclusão e verificação da implantação. Uma publicação de frontend não será apresentada como implantação completa enquanto a autenticação e as operações de dados não funcionarem na API acessível por HTTPS.
 
 ### Código e arquitetura
 
@@ -196,8 +196,8 @@ F5 e navegação preservam os testes da sessão atual. Novo login restaura somen
 |---|---|
 | Chamadas a modelos pelo aplicativo | Zero chamadas; custo incremental de API de IA por operação do produto: R$ 0. |
 | Assinatura/créditos usados no desenvolvimento | Não informado pela equipe. Não é possível deduzir o gasto a partir da conversa. |
-| Hospedagem do frontend | Plano, consumo e preço efetivo ainda não informados; não se presume gratuidade permanente. |
-| API, banco e armazenamento | Exigem orçamento e infraestrutura compatível com persistência; custo real não informado. |
+| Hospedagem do frontend | Vercel Hobby identificado para interface/API; consumo e custo efetivo não estimados nesta entrega. |
+| API, banco e armazenamento | API na Vercel e PostgreSQL Neon Free conectado; consumo e despesas operacionais não estimados. |
 | Operação e manutenção | Monitoramento, backup, suporte e correções precisam ser considerados; esforço não medido. |
 
 Custo de modelo igual a zero não significa custo total igual a zero. O cenário atual é `custo total = frontend + API + banco + operação + desenvolvimento`. Em uma integração futura, acrescentar `chamadas × (tokens de entrada × preço de entrada + tokens de saída × preço de saída)`, respeitando a unidade de cobrança do fornecedor. Sem modelo, volume e preços escolhidos, não há estimativa monetária confiável.
@@ -239,7 +239,7 @@ A marca e as referências visuais não constituem endosso do banco. O arquivo é
 
 1. Integrar IA para explicar, em linguagem simples, dados já calculados, com resposta estruturada, limites de uso, rastreio de modelo/prompt e fallback determinístico. Manter valores e autorização decididos pela API.
 2. Criar avaliações para respostas da IA: fidelidade aos números, recusa de inventar taxas, proteção de dados pessoais e clareza para leigos; avaliar custo e latência antes de publicar.
-3. Concluir e operar a conexão PostgreSQL online, acrescentar migrações versionadas, backup restaurável, monitoramento e testes de carga.
+3. Ampliar a operação PostgreSQL com migrações versionadas, backup restaurável, monitoramento e testes de carga.
 4. Implementar verificação de e-mail/identidade, revisão da autenticação para produção e política de dados pessoais.
 5. Ampliar a comparação financeira com custos e regras contratadas de fato, se houver uma integração autorizada; obter suporte jurídico e financeiro adequado.
 6. Melhorar os rótulos da simulação e acrescentar ajuda contextual. A sugestão “Parcelas fixas/Parcelas que diminuem” não deve ser anunciada como já aplicada sem conferir a interface final.

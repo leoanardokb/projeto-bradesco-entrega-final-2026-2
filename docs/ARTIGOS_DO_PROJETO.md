@@ -28,7 +28,7 @@ Após criar a conta e entrar, o usuário informa renda em Cliente, cadastra um b
 
 O visual evoluiu do nome Razão para a referência Bradesco, usando o guia fornecido. O login foi centralizado, o tema escuro tornou-se padrão e foi acrescentada a opção clara persistida no navegador. A estrutura de navegação também foi adaptada ao celular. Essas mudanças preservam o fluxo financeiro, sem transformar a área Cliente em cadastro de terceiros.
 
-Localmente, frontend e API podem rodar separados ou ser empacotados no mesmo JAR. A configuração Vercel preparada usa dois serviços e roteia `/api/**` ao backend, mantendo a interface e a API na mesma origem HTTPS [4].
+Localmente, frontend e API podem rodar separados ou ser empacotados no mesmo JAR. A configuração Vercel usa dois serviços em containers: interface estática exportada pelo Next.js e servida por Nginx, e API Java. As rotas `/api/**` seguem para a API antes das páginas, mantendo ambos na mesma origem HTTPS [4].
 
 ## 2. Banco de dados e compatibilidade
 
@@ -124,7 +124,7 @@ A validação registrada reúne 44 testes automatizados aprovados, com zero falh
 
 Para a adaptação de hospedagem, foram verificados PostgreSQL 17 local, perfil de produção, JSON com acentos, preservação do H2 anterior e persistência após reiniciar a API. Conta, sessão, bem, pagamento e amortização permaneceram no PostgreSQL. A JRE Java 17 também foi exercitada com o esquema em `validate` e geração dos PDFs [5].
 
-O primeiro build Docker local foi bloqueado por falta de espaço antes do Maven. Posteriormente, os logs remotos da Vercel confirmaram **BUILD SUCCESS** do Maven e a geração da imagem completa do backend. Isso confirma uma etapa de construção, mas não autenticação pública, conexão ao banco remoto ou funcionamento da implantação final.
+O build Docker local encontrou falta de espaço no ambiente de execução. A construção remota na Vercel gerou as imagens finais da API Java e da interface Nginx. A verificação publicada confirmou autenticação, acesso aos dados e documentos, além de pagamento e restauração da demonstração. A navegação foi exercitada no Chromium; detalhes e limites do teste estão em `docs/VALIDACAO_IMPLANTACAO.md`.
 
 Os testes não equivalem a certificação bancária, avaliação de carga ou auditoria de segurança. Não há pagamento real, verificação externa de identidade, score externo ou cálculo completo de CET. A aplicação também não possui monitoramento e recuperação de backup comprovados em produção.
 
@@ -132,13 +132,13 @@ Os testes não equivalem a certificação bancária, avaliação de carga ou aud
 
 ChatGPT/Codex apoiaram análise, implementação, revisão, explicação de erros e documentação. Não há API de IA, prompt de sistema ou agente generativo em execução no produto. Aprovação, cálculo e autorização são programados. O requisito acadêmico de IA integrada ao núcleo permanece uma lacuna; apoio de IA ao desenvolvimento não o comprova integralmente.
 
-O registro em `docs/prompts/REGISTRO_PROMPTS.md` e `RASTREABILIDADE_PROMPTS.csv` reúne 16 registros para 14 etapas. Foi reconstruído nesta entrega a partir da conversa. IDs e versões organizam os ajustes; não são datas nem commits históricos fabricados. Citações literais e paráfrases são identificadas.
+O registro em `docs/prompts/REGISTRO_PROMPTS.md` e `RASTREABILIDADE_PROMPTS.csv` reúne 17 registros para 14 etapas. Foi reconstruído nesta entrega a partir da conversa. IDs e versões organizam os ajustes; não são datas nem commits históricos fabricados. Citações literais e paráfrases são identificadas.
 
 Dois casos orientaram os critérios de aceite. Em P10, o pedido de um exemplo recebeu três; a correção fixou um Honda Fit e limitou a migração aos exemplos automáticos. Em P03, comandos presumiam pastas incompatíveis com a extração; a revisão explicitou raiz do ZIP, diretório e portas, preservando o banco. Os casos completos estão em `docs/PROMPTS_FALHOS.md`, de até uma página.
 
 Outras etapas trataram identidade visual, CPF oculto, perfil do titular, privacidade de bens, amortização, encargos, boleto e reset da demo. A lição técnica foi associar cada pedido a um comportamento verificável no código, nos dados e na interface. Uma saída plausível da IA não substitui a validação.
 
-A execução atual não tem custo por chamada de modelo. Assinaturas ou créditos usados no desenvolvimento não foram informados; hospedagem, banco, manutenção e observabilidade continuam tendo custos próprios. Uma futura integração para explicar resultados precisaria medir tokens, qualidade, latência e custo, mantendo números e permissões sob controle da API.
+A execução atual não tem custo por chamada de modelo. Assinaturas ou créditos usados no desenvolvimento não foram informados. A publicação utiliza Vercel Hobby e Neon Free; consumo e custo operacional não foram estimados. Hospedagem, banco, manutenção e observabilidade exigem acompanhamento de seus limites e custos. Uma futura integração para explicar resultados precisaria medir tokens, qualidade, latência e custo, mantendo números e permissões sob controle da API.
 
 ## 9. Instalação e estado da publicação
 
@@ -151,15 +151,15 @@ Na raiz do projeto, preparar as configurações locais a partir dos exemplos:
 
 Em um terminal, executar `cd backend` e `bash mvnw spring-boot:run`. Em outro, partindo da raiz, executar `cd frontend`, `npm install` e `npm run dev`. O fluxo padrão usa localhost:8081 para a API e localhost:3000 para a interface. Requer JDK 17+ e Node.js 18.17+; o guia recomenda JDK 21 e Node.js 22 LTS. A distribuição local integrada usa `bash build.sh` e o JAR gerado.
 
-Na Vercel, `vercel.json` define frontend estático e backend Java em container. `/api/**` é encaminhado antes da rota geral. O build força `NEXT_PUBLIC_API_URL=` para evitar uma API em localhost. O perfil de produção utiliza PostgreSQL e variáveis privadas `DB_URL` JDBC, `DB_USERNAME` e `DB_PASSWORD`; uma URI PostgreSQL comum não substitui diretamente a URL JDBC. A configuração completa está em `README_DEPLOY_VERCEL.md` [4].
+Na Vercel, `vercel.json` define dois containers: `frontend/Dockerfile.vercel` compila a exportação Next.js e a serve com Nginx; `Dockerfile.vercel` compila e executa a API Java. `/api/**` é encaminhado antes da rota geral. O build força `NEXT_PUBLIC_API_URL=` para evitar uma API em localhost. O perfil de produção utiliza PostgreSQL e aceita as variáveis sensíveis `PGHOST`, `PGDATABASE`, `PGUSER` e `PGPASSWORD` injetadas pelo Neon. Também permite configuração manual com `DB_URL` JDBC, `DB_USERNAME` e `DB_PASSWORD`; uma URI PostgreSQL comum não substitui diretamente a URL JDBC. A configuração completa está em `README_DEPLOY_VERCEL.md` [4]. `CORS_ALLOWED_ORIGINS` contém as origens HTTPS exatas da interface, permitindo as operações do navegador através do proxy dos serviços.
 
 Containers podem escalar até zero; o primeiro acesso pode demorar mais. Agendamentos internos não têm execução diária garantida sem instância ativa, embora os encargos consultados sejam calculados pela data atual. O pool, com padrão de três conexões por instância, e a proximidade do banco exigem planejamento. Credenciais e bancos de Preview/Production devem permanecer separados.
 
-**STATUS_REPOSITORIO:** Repositório criado em https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2; o envio do código foi recusado pelo GitHub com HTTP 403. O código está no pacote local; a publicação dos fontes no repositório ainda não está confirmada.
+**Repositório de código e documentação:** https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2 — fontes e artigos enviados ao ramo main após a renovação da autorização do GitHub.
 
-**STATUS_PUBLICACAO:** A construção remota da imagem do backend foi confirmada, mas a implantação seguia em andamento, sem PostgreSQL remoto conectado e sem validação pública do frontend/API. O painel https://vercel.com/leoanardokbs-projects/projeto-bradesco-entrega-final não é prova de um site funcional.
+**Publicação verificada:** https://projeto-bradesco-entrega-final.vercel.app — interface, API Java e PostgreSQL Neon conectados. O fluxo online foi verificado por HTTP e no navegador, incluindo login, perfil Cliente, bem da demonstração e navegação dos financiamentos. A API também confirmou contrato/boleto PDF, pagamento e restauração do atraso no novo login demonstrativo.
 
-Concluir a publicação exige verificar banco remoto, logs dos serviços, TLS e o fluxo navegador → API → dados no endereço final. Criar um projeto no painel, gerar a imagem ou disponibilizar a tela inicial não comprova o restante.
+A implantação final usa raízes de construção próprias para cada serviço e o padrão de roteamento dos exemplos oficiais de Services: `/api/(.*)` para a API, antes de `/(.*)` para a interface. Os registros de verificação estão em `docs/VALIDACAO_IMPLANTACAO.md`. A disponibilidade e os limites dos planos devem continuar sendo acompanhados pela equipe.
 
 ## Fontes, referências e evidências
 
@@ -177,8 +177,8 @@ Concluir a publicação exige verificar banco remoto, logs dos serviços, TLS e 
 
 | Item solicitado | Material entregue | Situação e limite |
 |---|---|---|
-| 1.1 Código-fonte e integrações de IA | Pacote do código, arquitetura e referência do repositório | Fontes locais disponíveis; push remoto pendente. Não há IA integrada à execução. |
+| 1.1 Código-fonte e integrações de IA | Pacote do código, arquitetura e referência do repositório | Fontes e documentação publicados no ramo main. Não há IA integrada à execução. |
 | 1.2 IA e engenharia de prompt | Seção 8 e registro Markdown/CSV | Uso de IA no desenvolvimento documentado; sem APIs ou prompts operacionais de modelo. |
-| 1.3 Documentação e implantação | Seções 1–9, README e guia Vercel | Ambiente local e adaptação PostgreSQL verificados; publicação pública depende do estado indicado. |
-| 1.4 Rastreabilidade dos prompts | 16 registros, 14 etapas e versões identificadas | Reconstrução documental atual; não simula histórico de commits antigos. |
+| 1.3 Documentação e implantação | Seções 1–9, README e guia Vercel | Execução local, PostgreSQL e fluxo publicado verificados; credenciais privadas mantidas na Vercel. |
+| 1.4 Rastreabilidade dos prompts | 17 registros, 14 etapas e versões identificadas | Reconstrução documental atual; não simula histórico de commits antigos. |
 | 1.5 Prompts que falharam | Documento separado com os casos P03 e P10 | Pedido, erro, ajuste e verificação explicitados, com limite de uma página. |

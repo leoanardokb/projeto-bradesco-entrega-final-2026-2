@@ -10,7 +10,7 @@ conta e no build de implantação.
 
 | Serviço | Origem | Build/execução | Rotas públicas |
 | --- | --- | --- | --- |
-| `frontend` | `frontend/` | `npm ci` e exportação estática Next.js para `out/` | Interface, imagens e arquivos JS/CSS |
+| `frontend` | `frontend/` | `frontend/Dockerfile.vercel`: Node.js 22 gera `out/`; Nginx 1.28 Alpine serve HTTP na porta 80 | Interface, imagens e arquivos JS/CSS |
 | `backend` | Raiz do projeto | `Dockerfile.vercel`: Maven/Java 17 e JRE 17 | `/api/**` |
 
 O `vercel.json` encaminha `/api/**` ao backend antes da regra geral da interface.
@@ -18,15 +18,27 @@ O backend recebe o caminho original, incluindo `/api`. O navegador usa caminhos
 relativos; `NEXT_PUBLIC_API_URL=` no comando de build impede chamadas para
 `localhost:8081` e permite que cada preview utilize sua própria API.
 
-O frontend continua com `output: "export"`. Nenhuma regra financeira foi portada
-para Node.js. O container contém somente o backend; a interface é servida pela Vercel.
+Os dois serviços usam containers e recebem o caminho original da requisição.
+Nenhuma regra financeira foi portada para Node.js: ele é usado somente no build
+da interface. O runtime do frontend é Nginx; o backend permanece Java.
 
-O serviço mantém o preset `nextjs` **sem sobrescrever `outputDirectory`**.
-O builder Next.js lê os manifests em `.next/` e detecta a exportação estática
-configurada em `next.config.mjs`. O diretório `out/` continua sendo o resultado
-da exportação local, mas não deve ser forçado como diretório de manifests do
-builder Next.js. Esse override provocou `NEXT_NO_ROUTES_MANIFEST` no primeiro
-deploy, ao procurar incorretamente `out/routes-manifest.json`, e foi removido.
+O `next.config.mjs` mantém `output: "export"` e `trailingSlash: true`, tanto
+localmente quanto na imagem. Por exemplo, `/login/` corresponde ao arquivo
+`out/login/index.html`. O Dockerfile copia a exportação para o diretório público
+do Nginx, que resolve arquivos e diretórios com `try_files $uri $uri/ =404`.
+Assim, a publicação das páginas depende dos arquivos estáticos gerados, sem
+depender dos manifests do builder Next.js de Services. Essa configuração substitui
+as tentativas anteriores que concluíam o build, mas retornavam 404 nas páginas.
+
+O build copia explicitamente os arquivos de dependências, fontes, recursos públicos
+e configurações da interface. Nenhum `.env` é copiado para a imagem, e a URL da API
+é esvaziada no comando de compilação. O `.dockerignore` inclui o código do frontend,
+mas exclui segredos, bancos locais, `node_modules`, `.next`, `out`, `target`,
+documentação e ferramentas que não fazem parte das imagens.
+O frontend possui seu próprio `frontend/.dockerignore` e seu arquivo
+`frontend/nginx.vercel.conf`. Os serviços têm raízes de build distintas:
+`frontend/` para Nginx e `.` para Java. Isso evita a colisão de saídas observada
+quando os dois serviços compartilhavam a raiz `.`.
 
 ## Banco persistente obrigatório
 
@@ -35,25 +47,42 @@ O H2 em arquivo usado localmente não serve como armazenamento desta implantaç�
 Use PostgreSQL persistente, por exemplo Neon conectado pelo Vercel Marketplace,
 com o endpoint de conexão agrupada (*pooled*) recomendado pelo provedor.
 
-O perfil `production` exige estas variáveis privadas no ambiente da Vercel:
+O perfil `production` aceita as variáveis privadas da integração Neon e permite
+sobrescrever manualmente os parâmetros de conexão:
 
 | Variável | Conteúdo |
 | --- | --- |
-| `DB_URL` | URL JDBC PostgreSQL, por exemplo `jdbc:postgresql://HOST/BASE?sslmode=require` |
-| `DB_USERNAME` | Usuário fornecido pelo banco |
-| `DB_PASSWORD` | Senha fornecida pelo banco |
+| `PGHOST` e `PGDATABASE` | Host e base injetados pela integração; usados para montar a URL JDBC com TLS |
+| `PGUSER` e `PGPASSWORD` | Usuário e senha sensíveis da integração, usados somente no backend |
+| `DB_URL` | Override opcional da URL JDBC, por exemplo `jdbc:postgresql://HOST/BASE?sslmode=require` |
+| `DB_USERNAME` | Override opcional de usuário; padrão `PGUSER` |
+| `DB_PASSWORD` | Override opcional de senha; padrão `PGPASSWORD` |
 | `DEMO_ENABLED` | `true` para disponibilizar a conta de demonstração do projeto |
+| `CORS_ALLOWED_ORIGINS` | Origens HTTPS exatas do frontend, separadas por vírgula, incluindo o domínio e o alias realmente utilizados |
 
 O Dockerfile ativa `SPRING_PROFILES_ACTIVE=production`. O perfil seleciona o driver
 e o dialeto PostgreSQL, sem alterar a configuração H2 de desenvolvimento.
 As variáveis de banco não usam `NEXT_PUBLIC_` e não devem entrar em arquivos
 versionados, argumentos de build Docker ou no código da interface.
 
-Uma integração pode criar `POSTGRES_URL`, `DATABASE_URL` ou nomes semelhantes.
-O Java precisa de `DB_URL` no formato **JDBC**, com usuário e senha fornecidos
-separadamente. Uma URI `postgresql://usuario:senha@host/base` não é uma URL JDBC
-e não deve ser colada diretamente em `DB_URL`. Preserve os parâmetros TLS
-recomendados pelo provedor ao configurar a conexão.
+Quando os parâmetros `PG*` estão disponíveis, o perfil monta em runtime a URL
+`jdbc:postgresql://PGHOST/PGDATABASE?sslmode=require`, sem copiar ou descriptografar
+os segredos para o código. Uma integração pode criar também `POSTGRES_URL`,
+`DATABASE_URL` ou nomes semelhantes. Uma URI `postgresql://usuario:senha@host/base`
+não é uma URL JDBC e não deve ser colada diretamente em `DB_URL`. Preserve os
+parâmetros TLS recomendados pelo provedor ao configurar um override manual.
+
+No roteamento por proxy dos serviços, o backend pode classificar uma requisição
+com `Origin` do navegador como acesso entre origens. Por isso, configure
+`CORS_ALLOWED_ORIGINS` com as origens públicas exatas, sem caminho de página.
+Para esta publicação foram configuradas:
+
+```text
+https://projeto-bradesco-entrega-final.vercel.app,https://projeto-bradesco-entrega-final-leoanardokbs-projects.vercel.app
+```
+
+Um preview usado para testes precisa ter sua própria origem autorizada no ambiente
+correspondente. Não substitua essa lista por um wildcard para corrigir uma falha.
 
 Configure Production e Preview com bancos/branches próprios quando ambos forem
 usados. Um preview apontado para o mesmo banco da produção compartilha seus dados.
@@ -83,7 +112,8 @@ O login demo já bloqueia o usuário no banco para serializar o reset entre aces
 2. Mantenha os comandos de build nos serviços definidos pelo arquivo.
    Não substitua o build por `bash build.sh`: esse script é a distribuição
    local integrada em JAR, enquanto esta implantação usa dois serviços.
-   Mantenha o Output Directory do frontend no padrão do preset Next.js.
+   Ambos os serviços são containers; não configure Framework Preset ou Output
+   Directory do Next.js no lugar dos Dockerfiles declarados.
 3. Conecte o banco persistente e configure as variáveis privadas antes de iniciar
    o backend de produção. A imagem não embute senhas.
 4. Implante normalmente pelo Git ou pelo Vercel CLI. Frontend e backend são
@@ -96,6 +126,9 @@ O login demo já bloqueia o usuário no banco para serializar o reset entre aces
 - Abra `/login/` e atualize uma rota interna para conferir as páginas estáticas.
 - Faça login, consulte Cliente/Bens e crie uma simulação. As chamadas de rede
   devem ir para `/api/...` no domínio publicado, sem `localhost`.
+- Confirme o login pelo navegador e a resposta do POST com o cabeçalho `Origin`
+  do domínio publicado. Uma chamada de ferramenta sem `Origin` pode passar
+  enquanto o navegador recebe 403, portanto ela não substitui essa verificação.
 - Verifique isolamento entre duas contas e que abrir o boleto PDF não registra pagamento.
 - Confira contrato PDF, simulação de atraso, pagamento e antecipação.
 - Faça o login de demonstração e confira o único Honda Fit, com a primeira parcela
@@ -120,13 +153,26 @@ docker build -f Dockerfile.vercel -t bradesco-api:teste .
 docker run --rm -p 8090:80 --env-file /caminho/privado/backend-production.env bradesco-api:teste
 ```
 
-O arquivo privado deve conter `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e, se
-desejado, `DEMO_ENABLED`. Esse teste serve a API em `http://localhost:8090/api/...`;
+O arquivo privado deve conter os parâmetros `PG*` ou os overrides `DB_URL`,
+`DB_USERNAME`, `DB_PASSWORD` e, se desejado, `DEMO_ENABLED`.
+Esse teste serve a API em `http://localhost:8090/api/...`;
 a interface é outro serviço. Não conecte um teste destrutivo ao banco de produção.
+
+Para testar somente a interface estática:
+
+```bash
+docker build -f frontend/Dockerfile.vercel -t bradesco-frontend:teste frontend
+docker run --rm -p 8091:80 bradesco-frontend:teste
+```
+
+Abra `http://localhost:8091/login/`. A página estática funciona sem conexão ao
+banco. As ações que consultam `/api/**` exigem também o backend e o roteamento
+de mesma origem configurado na implantação.
 
 ## Comportamento do container
 
-O servidor escuta HTTP em `0.0.0.0:80`, ou em `PORT` quando configurada.
+O frontend Nginx escuta HTTP na porta 80. O backend Java escuta em
+`0.0.0.0:80`, ou em `PORT` quando configurada.
 O Java é o processo principal e recebe `SIGTERM`; o Spring dispõe de até 20 segundos
 para concluir requisições, dentro da janela de 30 segundos documentada para containers.
 O disco da instância é temporário, e contas, sessões e financiamentos ficam no PostgreSQL.

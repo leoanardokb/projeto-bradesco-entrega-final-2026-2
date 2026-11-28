@@ -3,9 +3,8 @@
   "services": {
     "frontend": {
       "root": "frontend",
-      "framework": "nextjs",
-      "installCommand": "npm ci",
-      "buildCommand": "NEXT_PUBLIC_API_URL= npm run build"
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
     },
     "backend": {
       "root": ".",
@@ -15,19 +14,26 @@
   },
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": { "service": "backend" }
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
     },
     {
-      "source": "/:path*",
-      "destination": { "service": "frontend" }
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
     }
   ],
   "headers": [
     {
       "source": "/api/:path*",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     }
   ]

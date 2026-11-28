@@ -18,6 +18,8 @@ O navegador usa uma interface Next.js/React que chama a API Spring Boot. No serv
 AÇÃO / DEMONSTRAÇÃO
 Exibir os links confirmados. Se a API pública estiver indisponível, declarar o limite e demonstrar o ambiente local preparado.
 Repositório GitHub: https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2
+Interface publicada: https://projeto-bradesco-entrega-final.vercel.app
+API pública: https://projeto-bradesco-entrega-final.vercel.app/api
 
 ======================================================================
 

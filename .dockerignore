@@ -16,6 +16,7 @@
 **/*.log
 **/.DS_Store
 backend/src/main/resources/static
-frontend
+docs
+tools
 output
 *.zip
