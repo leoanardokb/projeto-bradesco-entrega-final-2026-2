@@ -1,0 +1,18 @@
+FROM maven:3.9.11-eclipse-temurin-17 AS build
+WORKDIR /build
+
+COPY backend/pom.xml ./pom.xml
+RUN mvn -B -ntp -DskipTests dependency:go-offline
+
+COPY backend/src ./src
+RUN mvn -B -ntp -DskipTests package
+
+FROM eclipse-temurin:17-jre-jammy AS runtime
+WORKDIR /app
+ENV SPRING_PROFILES_ACTIVE=production
+
+COPY --from=build /build/target/demo-0.0.1-SNAPSHOT.jar ./app.jar
+
+# Vercel containers receive HTTP on port 80, or the configured PORT.
+EXPOSE 80
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70.0", "-Djava.io.tmpdir=/tmp", "-jar", "/app/app.jar"]

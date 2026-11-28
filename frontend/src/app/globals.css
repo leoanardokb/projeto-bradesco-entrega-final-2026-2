@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+
+:root {
+  color-scheme: dark;
+  --color-paper: 12 13 17; --color-paper-soft: 36 35 43; --color-surface: 23 23 29;
+  --color-ink: 245 245 246; --color-ink-muted: 188 190 192; --color-hairline: 57 55 62;
+  --color-accent: 255 146 168; --color-brand-soft: 53 20 30;
+  --color-success: 116 214 162; --color-success-soft: 19 48 37;
+  --color-amber: 244 197 119; --color-amber-soft: 55 43 24;
+  --color-brick: 255 154 172; --color-brick-soft: 61 27 41;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: 248 248 250; --color-paper-soft: 240 237 241; --color-surface: 255 255 255;
+  --color-ink: 35 32 38; --color-ink-muted: 97 93 102; --color-hairline: 216 211 220;
+  --color-accent: 165 9 27; --color-brand-soft: 252 233 237;
+  --color-success: 31 122 77; --color-success-soft: 227 241 233;
+  --color-amber: 146 80 7; --color-amber-soft: 250 237 217;
+  --color-brick: 145 23 47; --color-brick-soft: 251 230 235;
+}
+.theme-logo-light { display: none; }
+:root[data-theme="light"] .theme-logo-light { display: block; }
+:root[data-theme="light"] .theme-logo-dark { display: none; }
+
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  background-color: rgb(var(--color-paper));
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  background-color: rgb(var(--color-paper));
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(144, 15, 21, 0.24), transparent 60%),
+    radial-gradient(ellipse at 0% 100%, rgba(204, 9, 47, 0.08), transparent 50%);
+  background-attachment: fixed;
+  color: rgb(var(--color-ink));
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/bradesco-grafismo.svg");
+  background-repeat: no-repeat;
+  background-position: calc(100% + 18rem) center;
+  background-size: min(74rem, 125vw) auto;
+  opacity: 0.1;
+}
+
+::selection {
+  background-color: #900f15;
+  color: #ffffff;
+}
+
+input::placeholder {
+  color: #98989f;
+  opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(var(--color-ink));
+  caret-color: rgb(var(--color-ink));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--color-surface)) inset;
+  box-shadow: 0 0 0 1000px rgb(var(--color-surface)) inset;
+}
+
+:focus-visible {
+  outline: 2px solid #ff92a8;
+  outline-offset: 2px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:root[data-theme="light"] body { background-image: radial-gradient(ellipse at 100% 0%, rgba(144,15,21,.05), transparent 60%); }
+:root[data-theme="light"] body::before { opacity:.035; }

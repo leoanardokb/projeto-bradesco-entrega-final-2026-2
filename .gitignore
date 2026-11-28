@@ -1,0 +1,31 @@
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# backend
+backend/target/
+backend/src/main/resources/static/**
+!backend/src/main/resources/static/.gitkeep
+
+.DS_Store
+
+# Configuracoes locais; use os .env.example para compartilhar valores padrao
+frontend/.env
+backend/.env
+
+# Banco local (usuarios, tokens e dados financeiros)
+*.mv.db
+*.trace.db
+razao-db*
+
+# Artefatos temporários da geração de documentos
+__pycache__/
+*.pyc
+.lo-profile/
+docs/apresentacao/slide_*.png
+docs/apresentacao/revisao_*.png
+docs/apresentacao/contato_slides.jpg

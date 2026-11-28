@@ -1,0 +1,110 @@
+NOTAS DO APRESENTADOR — PITCH BRADESCO
+10 slides • 600 segundos
+
+SLIDE 01
+TEMPO: 00:00–00:45 · 45 s
+
+FALA SUGERIDA
+Apresentamos um MVP acadêmico de simulação e acompanhamento de financiamentos. O foco é clareza: entender o que se paga, o que fica de saldo e o efeito de cada decisão. A primeira versão também compartilhava bens entre contas, o que contrariava o uso individual. A evolução aproximou a experiência desse objetivo. Desde o início, distinguimos uso de IA na engenharia de IA no aplicativo: ChatGPT/Codex apoiaram o desenvolvimento; não há inferência no produto atual.
+
+======================================================================
+
+SLIDE 02
+TEMPO: 00:45–01:25 · 40 s
+
+FALA SUGERIDA
+O navegador usa uma interface Next.js/React que chama a API Spring Boot. No servidor ficam matemática, autorização, persistência e PDFs. O H2 em arquivo atende à demonstração local. Publicar só o frontend não publica automaticamente o Java nem cria um banco persistente. Devemos informar o estado efetivamente verificado da implantação e mostrar apenas links reais.
+
+AÇÃO / DEMONSTRAÇÃO
+Exibir os links confirmados. Se a API pública estiver indisponível, declarar o limite e demonstrar o ambiente local preparado.
+Repositório GitHub: https://github.com/leoanardokb/projeto-bradesco-entrega-final-2026-2
+
+======================================================================
+
+SLIDE 03
+TEMPO: 01:25–02:15 · 50 s
+
+FALA SUGERIDA
+Entramos na conta demonstrativa e mostramos somente o Honda Fit. O bem custa 35 mil reais; com entrada de 10 mil, o principal é 25 mil, em 12 meses a 1,50% ao mês na Price. O contrato segue aprovado enquanto há saldo; o atraso aparece na parcela e no indicador de pagamento. F5 mantém as alterações desta sessão. Um novo login válido restaura apenas o exemplo automático, para permitir repetir o pitch. Contas pessoais e financiamentos personalizados mantêm seus dados.
+
+AÇÃO / DEMONSTRAÇÃO
+Acessar demonstracao@projeto.local / DemoBradesco2026. Usar uma única sessão demo ativa; um novo login revoga as anteriores. Deixar o financiamento e a parcela atrasada visíveis.
+
+======================================================================
+
+SLIDE 04
+TEMPO: 02:15–03:55 · 100 s
+
+FALA SUGERIDA
+Vamos abrir Pagar e conferir a prévia do boleto: vencimento, prestação original, multa, mora e valor atualizado. O documento informa SEM VALIDADE PARA PAGAMENTO; não contém linha digitável, código de barras ou Pix válidos. Fechamos a prévia sem confirmar para mostrar que abrir o PDF não paga. Na aba Simular atraso, comparamos zero e dez dias e voltamos: a consulta hipotética não altera o estado. O exemplo numérico do slide usa uma parcela de mil reais, para facilitar a conta; não é o valor da parcela do Honda Fit. A multa é única, de 2%, e a mora é simples, de 0,033% ao dia sobre o valor original.
+
+AÇÃO / DEMONSTRAÇÃO
+No aplicativo: abrir boleto, apontar componentes, fechar sem pagar, simular atraso de 0 e 10 dias e retornar à lista. Mostrar que a parcela permanece em aberto.
+
+======================================================================
+
+SLIDE 05
+TEMPO: 03:55–05:45 · 110 s
+
+FALA SUGERIDA
+Na Price, a prestação base se mantém e a amortização cresce ao longo do tempo; no SAC, a amortização-base é constante e as parcelas diminuem. A comparação do slide é qualitativa. Os valores reais vêm do cronograma da API. Confirmamos agora o pagamento simulado da parcela vencida, pois é preciso regularizar vencidos antes de antecipar. Depois mostramos uma prévia de antecipação: reduzir prazo ou reduzir prestação. O saldo de quitação desconta juros futuros, por isso difere da soma nominal das parcelas. A prévia mostra os efeitos antes de confirmar, preservando contrato e pagamentos pessoais anteriores. Ao final, saímos e entramos na demo: o atraso reaparece apenas no exemplo automático.
+
+AÇÃO / DEMONSTRAÇÃO
+Confirmar o pagamento da vencida. Simular antecipação e comparar as opções; confirmar só se houver tempo. Mostrar cronograma. Sair e entrar novamente na demo para repetir o exemplo. Não entrar em outra aba simultaneamente.
+
+======================================================================
+
+SLIDE 06
+TEMPO: 05:45–06:35 · 50 s
+
+FALA SUGERIDA
+O principal aprendizado de privacidade foi que esconder um card não resolve compartilhamento. O proprietário precisa ser atribuído a partir da sessão e conferido em todas as operações da API. A interface também limpa o estado e ignora respostas da conta anterior. Na migração, um histórico com um único titular identificável permite atribuição; bens ambíguos são preservados e ocultados, sem entregar tudo ao primeiro login. CPF oculto é uma proteção visual, enquanto a autorização efetiva fica no servidor.
+
+AÇÃO / DEMONSTRAÇÃO
+Se possível, mostrar evidência do teste com duas contas e respostas de acesso negado. Não usar dados pessoais reais.
+
+======================================================================
+
+SLIDE 07
+TEMPO: 06:35–07:40 · 65 s
+
+FALA SUGERIDA
+ChatGPT/Codex apoiaram a decomposição dos pedidos, a implementação, o diagnóstico, os testes e a documentação. Isso trouxe propostas que precisaram ser confrontadas com critérios observáveis. Mostramos dois erros: três exemplos em vez de um, e comandos incompatíveis com a pasta extraída. A reformulação explicitou quantidade, limites e ambiente; depois foram executados testes. O registro de prompts foi reconstruído nesta entrega e será versionado a partir dela: não comprova commits históricos. Não há prompt de inferência no produto e não apresentamos aprovação determinística como IA. A integração de IA ao MVP permanece uma lacuna declarada.
+
+AÇÃO / DEMONSTRAÇÃO
+Abrir o registro de prompts e o documento dos dois casos, se houver tempo. Citar P10 e P03 sem inventar datas ou commits.
+
+======================================================================
+
+SLIDE 08
+TEMPO: 07:40–08:30 · 50 s
+
+FALA SUGERIDA
+A última versão de referência validada registra 44 testes automatizados. A cobertura inclui autenticação, isolamento, matemática, arredondamento, pagamentos concorrentes, antecipação, PDFs e o ciclo da demonstração. Testes aprovados não substituem a verificação do ambiente publicado: precisamos seguir o caminho navegador, API e persistência. Não há integração bancária, CET completo, verificação de identidade ou cobrança real. Se a IA gerar código incorreto, revisamos e testamos; o aplicativo não depende de um modelo em execução para funcionar.
+
+AÇÃO / DEMONSTRAÇÃO
+Conferir antes do pitch o resultado dos testes da versão apresentada. Se a configuração de implantação mudou, apresentar o estado atual confirmado, sem transferir automaticamente a evidência de 44 testes ao deploy.
+
+======================================================================
+
+SLIDE 09
+TEMPO: 08:30–09:15 · 45 s
+
+FALA SUGERIDA
+O produto não faz chamadas a modelos e, portanto, seu custo incremental de API de IA por operação é zero. Isso não significa custo total zero. A equipe ainda não informou os valores de assinatura de desenvolvimento, infraestrutura ou manutenção, então não atribuímos preços. A API Java e o banco precisam de hospedagem e persistência adequadas. Para uma IA futura, o orçamento dependerá do modelo, preços, volume e tokens, além da operação. Não foi realizado benchmark de escala nem demonstrada economia financeira.
+
+AÇÃO / DEMONSTRAÇÃO
+Usar apenas custos reais confirmados, se forem fornecidos pela equipe. Não apresentar plano de hospedagem gratuito como garantia permanente.
+
+======================================================================
+
+SLIDE 10
+TEMPO: 09:15–10:00 · 45 s
+
+FALA SUGERIDA
+O caminho de evolução inclui um explicador por IA que use valores já calculados pela API e não invente taxas ou decisões de crédito. Antes de publicar, precisamos avaliar fidelidade, privacidade, clareza, custo e latência. Também estão previstos banco de produção, backup e observabilidade. A equipe confirmou as responsabilidades: Leonardo Bruno Silva Lima atuou em backend e design; Wlademir Rodrigues de Lima Filho, em backend; Breno Jose Alcantara de Santana e Valesca Ramos dos Santos, na documentação; Juan Lucas Cariolano Nascimento, no frontend. Turma e squad não foram informados. A contribuição demonstrada é tornar as decisões financeiras mais compreensíveis e o acesso aos dados mais controlado.
+
+AÇÃO / DEMONSTRAÇÃO
+Apresentar os integrantes e as frentes confirmadas. Distribuir a fala nominalmente antes do pitch. Não inferir turma ou squad.
+
+======================================================================
