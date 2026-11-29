@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { BrandLogo, ThemeToggle } from "@/components/ThemeToggle";
+import { listarFinanciamentos, obterTokenLocal } from "@/lib/api";
+import { identificadorSolicitacaoValido, resolverSolicitacao } from "@/lib/buscaSolicitacao";
 
 const links = [
   { href: "/", label: "Visão geral" },
@@ -21,16 +23,75 @@ export function TopBar() {
   const rotaPublica = pathname === "/login" || pathname === "/login/" || pathname === "/cadastro" || pathname === "/cadastro/";
   const [numero, setNumero] = useState("");
   const [erroNumero, setErroNumero] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const inputId = useId();
+  const ajudaId = `${inputId}-ajuda`;
+  const erroId = `${inputId}-erro`;
+  const montado = useRef(false);
+  const versaoBusca = useRef(0);
+  const buscaPendente = useRef(false);
+  const contextoAtual = useRef({ usuarioId: usuario?.id, pathname });
+  contextoAtual.current = { usuarioId: usuario?.id, pathname };
 
-  function irParaSolicitacao(e: FormEvent) {
+  function invalidarBusca() {
+    versaoBusca.current++;
+    buscaPendente.current = false;
+    setBuscando(false);
+    setErroNumero("");
+  }
+
+  useEffect(() => {
+    montado.current = true;
+    function expirou() { invalidarBusca(); setNumero(""); }
+    window.addEventListener("razao:auth-expired", expirou);
+    return () => {
+      montado.current = false;
+      versaoBusca.current++;
+      buscaPendente.current = false;
+      window.removeEventListener("razao:auth-expired", expirou);
+    };
+  }, []);
+
+  useEffect(() => { invalidarBusca(); setNumero(""); }, [usuario?.id]);
+  useEffect(() => { invalidarBusca(); }, [pathname]);
+
+  async function irParaSolicitacao(e: FormEvent) {
     e.preventDefault();
+    if (buscaPendente.current) return;
     const id = numero.trim();
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-      setErroNumero("Informe o número completo da solicitação (UUID com 36 caracteres).");
+    if (!identificadorSolicitacaoValido(id)) {
+      setErroNumero("Informe o código de 8 caracteres mostrado na lista ou o número completo.");
       return;
     }
+    const token = obterTokenLocal();
+    const usuarioId = usuario?.id;
+    if (!token || usuarioId == null) return;
+    const versao = ++versaoBusca.current;
+    const aindaAtual = () => montado.current && versao === versaoBusca.current &&
+      token === obterTokenLocal() && contextoAtual.current.usuarioId === usuarioId &&
+      contextoAtual.current.pathname === pathname;
+    buscaPendente.current = true;
+    setBuscando(true);
     setErroNumero("");
-    router.push(`/financiamentos/detalhe?id=${encodeURIComponent(id)}`);
+    try {
+      const solicitacoes = await listarFinanciamentos();
+      if (!aindaAtual()) return;
+      const resultado = resolverSolicitacao(id, solicitacoes);
+      if (resultado.status === "encontrada") {
+        router.push(`/financiamentos/detalhe?id=${encodeURIComponent(resultado.numeroSolicitacao)}`);
+      } else if (resultado.status === "ambigua") {
+        setErroNumero("Esse código identifica mais de uma solicitação na sua conta. Abra a desejada na lista de financiamentos ou informe o número completo.");
+      } else {
+        setErroNumero("Não encontramos essa solicitação na sua conta. Confira o código na lista de financiamentos.");
+      }
+    } catch {
+      if (aindaAtual()) setErroNumero("Não foi possível consultar suas solicitações agora. Tente novamente.");
+    } finally {
+      if (montado.current && versao === versaoBusca.current) {
+        buscaPendente.current = false;
+        setBuscando(false);
+      }
+    }
   }
 
   if (rotaPublica) return (
@@ -49,28 +110,38 @@ export function TopBar() {
     <div className="sticky top-0 z-20">
       {/* Barra utilitária */}
       <div className="bg-brand text-white">
-        <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-6 py-2 sm:px-10 text-sm">
-          <form onSubmit={irParaSolicitacao} className="flex items-center gap-2">
-            <span className="hidden text-white sm:inline">Ir para solicitação</span>
+        <div className="mx-auto max-w-content px-6 py-2 text-sm sm:px-10">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+          <form onSubmit={irParaSolicitacao} aria-busy={buscando} className="w-full min-w-0 sm:max-w-lg">
+            <label htmlFor={inputId} className="mb-1 block text-xs font-medium text-white">Número da solicitação</label>
+            <div className="flex min-w-0 items-center gap-2">
             <input
+              id={inputId}
               value={numero}
-              maxLength={36}
-              aria-label="Número da solicitação"
-              onChange={(e) => { setNumero(e.target.value); setErroNumero(""); }}
-              placeholder="nº da solicitação"
-              className="w-40 rounded-full border border-white/40 bg-white/10 px-3 py-1 text-xs text-white placeholder:text-white outline-none focus:border-white sm:w-52"
+              maxLength={64}
+              aria-invalid={Boolean(erroNumero)}
+              aria-describedby={erroNumero ? `${ajudaId} ${erroId}` : ajudaId}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => { setNumero(e.target.value); invalidarBusca(); }}
+              placeholder="Código da lista ou número completo"
+              className="min-w-0 flex-1 rounded-full border border-white/40 bg-white/10 px-3 py-1 text-xs text-white placeholder:text-white outline-none focus:border-white"
             />
             <button
               type="submit"
-              className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink hover:bg-paper-soft"
+              disabled={buscando}
+              className="shrink-0 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink hover:bg-paper-soft disabled:cursor-wait disabled:opacity-70"
             >
-              Ir
+              {buscando ? "Buscando…" : "Ir"}
             </button>
+            </div>
+            <p id={ajudaId} className="mt-1 text-xs text-white">Use os 8 caracteres mostrados na lista ou o número completo.</p>
           </form>
-          {erroNumero && <span role="alert" className="text-xs text-white">{erroNumero}</span>}
-          <a href="mailto:suporte@razao.app" className="text-white hover:underline">
+          <a href="mailto:suporte@razao.app" className="self-end whitespace-nowrap text-white hover:underline sm:pb-5">
             Central de ajuda
           </a>
+          </div>
+          {erroNumero && <p id={erroId} role="alert" className="mt-2 break-words text-xs text-white">{erroNumero}</p>}
         </div>
       </div>
 

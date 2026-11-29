@@ -21,3 +21,15 @@ Comparação com Projeto_Bradesco_Demo_Unico.zip.
 Verificação: 44 testes automatizados aprovados. Incluem permanência na sessão,
 restauração no novo login, senha incorreta, versão anterior sem marcador, quitação,
 financiamentos personalizados preservados e pagamentos pessoais permanentes.
+
+
+## Correção da busca de solicitações
+
+- O campo Ir aceita o código de oito caracteres exibido na lista e o número completo.
+- A consulta resolve o identificador somente entre os financiamentos da conta autenticada.
+- Códigos inexistentes ou ambíguos recebem orientação; uma coincidência não escolhe um contrato arbitrariamente.
+- Respostas antigas são descartadas após edição, navegação ou troca de sessão.
+- A mensagem fica abaixo da busca, com rótulo acessível e layout conferido em 320 e 360 px.
+
+Verificação deste ajuste: build de produção aprovado e 13 grupos de regressão
+da interface com APIs interceptadas. Detalhes em docs/VERIFICACAO_BUSCA_SOLICITACAO.md.
