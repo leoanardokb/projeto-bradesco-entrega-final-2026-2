@@ -30,3 +30,19 @@ python tools/testar_busca_solicitacao.py --base-url http://127.0.0.1:3090
 ```
 
 O README continua somente com identificação, descrição e endereço do site.
+
+
+## Verificação no site publicado
+
+Implantação Production READY: dpl_BQc5F5r1kRkbPsYHDrECumbejS7o.
+Código da correção: 5e08d4ccc56fff1e3fb5d22b01166e923ef148ec.
+Site: https://projeto-bradesco-entrega-final.vercel.app
+
+O Chromium em viewport de 360 px percorreu o fluxo real da conta de demonstração:
+login, listagem, cópia do código curto e abertura do número completo correspondente.
+Também confirmou número completo com espaços/maiúsculas por Enter, código
+inexistente com orientação sem navegar e erro de formato sem transbordamento.
+A largura e o conteúdo da barra mediram 360 px, e não foram observados erros
+JavaScript ou respostas HTTP de erro nesse percurso. A sessão foi encerrada.
+A automação no ambiente Cloud utilizou contexto com ignore_https_errors=True,
+como nas verificações anteriores do projeto.

@@ -1,5 +1,6 @@
-Pacote completo atualizado com README reduzido e dossiê técnico final em PDF.
-O documento está em projeto_bradesco/docs/arquivos/Dossie_Tecnico_Final_Bradesco_2026_2.pdf.
-Contém código-fonte, documentação, prompts e apresentação em PDF separado.
+Pacote completo atualizado com a correção da busca de solicitações.
+Versão de referência do código: 5e08d4ccc56fff1e3fb5d22b01166e923ef148ec.
+Aceita o código de oito caracteres exibido na lista e o número completo.
+Dossiê em projeto_bradesco/docs/arquivos/Dossie_Tecnico_Final_Bradesco_2026_2.pdf.
 Extraia o ZIP e abra a pasta projeto_bradesco.
 Site: https://projeto-bradesco-entrega-final.vercel.app
