@@ -1,4 +1,5 @@
-Pacote completo gerado a partir do commit d44c18d.
-Contém código-fonte, artigos técnicos PDF/DOCX, prompts e apresentação em PDF separado.
+Pacote completo atualizado com README reduzido e dossiê técnico final em PDF.
+O documento está em projeto_bradesco/docs/arquivos/Dossie_Tecnico_Final_Bradesco_2026_2.pdf.
+Contém código-fonte, documentação, prompts e apresentação em PDF separado.
 Extraia o ZIP e abra a pasta projeto_bradesco.
 Site: https://projeto-bradesco-entrega-final.vercel.app

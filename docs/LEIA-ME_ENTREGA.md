@@ -1,7 +1,8 @@
 # Arquivos de entrega
 
-O documento principal contém somente os artigos técnicos do projeto. A apresentação está em PDF separado.
+O dossiê consolida a documentação técnica e todo o guia operacional retirado do README. A apresentação permanece em PDF separado.
 
+- [Dossiê técnico e acadêmico final — PDF](arquivos/Dossie_Tecnico_Final_Bradesco_2026_2.pdf)
 - [Artigos técnicos — PDF](arquivos/Documentacao_Tecnica_Bradesco_2026_2.pdf)
 - [Artigos técnicos — Word editável](arquivos/Documentacao_Tecnica_Bradesco_2026_2.docx)
 - [Dois prompts que falharam — uma página](arquivos/Prompts_que_Falharam_1_pagina.pdf)
